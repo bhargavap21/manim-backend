@@ -8,6 +8,11 @@ from pathlib import Path
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain.schema import HumanMessage
 
+# Setup LaTeX PATH for TinyTeX
+tinytex_path = os.path.expanduser("~/Library/TinyTeX/bin/universal-darwin")
+if os.path.exists(tinytex_path):
+    os.environ["PATH"] = f"{tinytex_path}:{os.environ.get('PATH', '')}"
+
 
 def log(message):
     """Prints a log message to stdout for real-time streaming."""
