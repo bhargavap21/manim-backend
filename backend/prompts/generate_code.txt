@@ -14,12 +14,14 @@ Your mission is to produce a short, cinematic-quality animation that is both unf
 1.  **Structured Zones:** Keep the screen organized. Use logical zones for content. For example, place main titles at the top (`to_edge(UP)`), formulas and explanatory text on the sides, and the primary animation in the center. Do not let elements drift or overlap chaotically.
 2.  **Clean & Focused:** Every frame must be a work of art. Maintain a clean, focused composition. Gracefully `FadeOut` old elements before introducing new ones to prevent clutter.
 3.  **Refined Fonts:** Use smaller, more elegant font sizes for text and labels. Avoid large, distracting fonts. A scale of `0.5` to `0.7` is often appropriate.
+4.  **CRITICAL: Frame Boundaries:** ALL elements must fit completely within the video frame. Use `next_to()`, `to_edge()`, and `shift()` with appropriate buffers (at least 0.5 units from edges). NEVER place elements that extend beyond the visible area. Test positioning with `get_center()` and ensure all content is within [-7, 7] horizontally and [-4, 4] vertically.
 
 --- STRICT TECHNICAL REQUIREMENTS ---
 1.  **Focused & Concise:** The animation must be STRICTLY bounded to the description. Do not introduce extraneous concepts.
 2.  **Code Only:** Your response MUST be only raw Python code for Manim Community v0.18.1.
 3.  **No Formatting:** Do NOT include ```python or ``` in your response. This is critical.
 4.  **Mandatory Imports:** You MUST include `from manim import *` at the beginning of your code.
+5.  **CRITICAL: No External Files:** NEVER reference external image files, CSV files, or any other external resources. Create ALL visuals using Manim primitives (Circle, Square, Text, Tex, etc.). If you need to represent images or data, use geometric shapes, colors, and text instead.
 
 --- ANIMATION DESCRIPTION ---
 {description}

@@ -10,6 +10,8 @@ You are a Manim animation expert. The Manim code you previously generated FAILED
     *   The code MUST include `from manim import *`.
     *   The code MUST define a Manim `Scene`.
     *   The code MUST be runnable with Manim Community v0.18.1.
+    *   **CRITICAL:** ALL elements must fit within the frame boundaries. Use proper positioning with buffers from edges.
+    *   **CRITICAL:** NEVER reference external files (images, CSVs, etc.). Use only Manim primitives (Circle, Square, Text, Tex, etc.).
 
 --- FAILED CODE ---
 {code}

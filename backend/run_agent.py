@@ -81,17 +81,23 @@ def get_video_scenes(llm, concept_name, concept_description):
 def sanitize_code(code):
     """Aggressively sanitizes the AI's code output."""
     log("--- DEBUG: Sanitizing AI response. ---")
+    log("--- DEBUG: Original code length: " + str(len(code)) + " characters ---")
+    log("--- DEBUG: First 200 chars: " + repr(code[:200]) + " ---")
+
     code_pattern = re.compile(r"```python\n(.*?)\n```", re.DOTALL)
     match = code_pattern.search(code)
 
     if match:
         code = match.group(1).strip()
         log("--- DEBUG: Extracted Python code from markdown block. ---")
+        log("--- DEBUG: Extracted code length: " + str(len(code)) + " characters ---")
 
     if "from manim import *" not in code:
         code = "from manim import *\n\n" + code
         log("--- DEBUG: Added missing 'from manim import *' import. ---")
 
+    log("--- DEBUG: Final sanitized code length: " + str(len(code)) + " characters ---")
+    log("--- DEBUG: Final code: " + repr(code) + " ---")
     return code
 
 
@@ -154,7 +160,9 @@ def render_manim_code(code, output_dir, file_name):
             output_dir,
             "-v",
             "WARNING",
-            "-ql",
+            "-qh",
+            "--resolution",
+            "1920,1080",
         ]
         log("--- DEBUG: Executing Manim command: " + " ".join(cmd) + " ---")
         process = subprocess.run(
@@ -162,13 +170,39 @@ def render_manim_code(code, output_dir, file_name):
         )
 
         if process.returncode != 0:
-            # --- THIS IS THE DEFINITIVE FIX FOR THE SYNTAX ERROR ---
-            # Build the error message safely to prevent parsing errors.
+            # Enhanced error formatting for better AI feedback
+            stdout_clean = process.stdout.strip() if process.stdout else "No stdout output"
+            stderr_clean = process.stderr.strip() if process.stderr else "No stderr output"
+
+            # Extract key error information for AI understanding
+            error_analysis = []
+            if "FileNotFoundError" in stderr_clean:
+                error_analysis.append("ERROR TYPE: Missing file - You referenced a file that doesn't exist")
+            if "SyntaxError" in stderr_clean:
+                error_analysis.append("ERROR TYPE: Python syntax error - Check your code syntax")
+            if "AttributeError" in stderr_clean:
+                error_analysis.append("ERROR TYPE: Attribute error - You used an invalid method or property")
+            if "ImportError" in stderr_clean:
+                error_analysis.append("ERROR TYPE: Import error - Missing or incorrect imports")
+            if "ValueError" in stderr_clean:
+                error_analysis.append("ERROR TYPE: Value error - Check your parameter values")
+            if "TypeError" in stderr_clean:
+                error_analysis.append("ERROR TYPE: Type error - Check data types and method calls")
+
             error_parts = [
-                "--- MANIM STDOUT ---\\n",
-                process.stdout,
-                "\\n\\n--- MANIM STDERR ---\\n",
-                process.stderr,
+                "=== RENDER FAILED ===\n",
+                "RETURN CODE: " + str(process.returncode) + "\n\n",
+                "ERROR ANALYSIS:\n" + "\n".join(error_analysis) + "\n\n" if error_analysis else "",
+                "--- MANIM STDOUT ---\n",
+                stdout_clean,
+                "\n\n--- MANIM STDERR ---\n",
+                stderr_clean,
+                "\n\n=== FIX INSTRUCTIONS ===\n",
+                "1. Read the error message carefully\n",
+                "2. Identify the specific line causing the problem\n",
+                "3. Fix ONLY the broken part - don't rewrite working code\n",
+                "4. Ensure ALL elements use Manim primitives only\n",
+                "5. Keep elements within frame boundaries [-7,7] x [-4,4]\n"
             ]
             error_message = "".join(error_parts)
             return None, error_message
